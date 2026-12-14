@@ -13,7 +13,33 @@
 | CI/CD Pipeline (`pipeline.yaml`, `buildspec.yml`) | Defined & Validated | CodePipeline (`Source` -> `BuildAndTest` -> `DeployCanary`) + CodeBuild spec ready for deployment once SCP is cleared |
 | Postman Test Collection | Created & Validated | `postman/UC06-FeedbackHub.postman_collection.json` covering all 5 CRUD endpoints + rating validation test |
 | Unit Tests (`tests/unit/test_handler.py`) | Passed (9/9) | Tested locally with `unittest` using an in-memory DynamoDB table double |
-| Live AWS Deployment (`ap-south-1`) | Blocked | Blocked by AWS Organizations Service Control Policy (SCP `p-b11y1btk` in Organization `o-4fi3l4b2fv`) |
+### AWS Deployment Status
+
+**Initial AWS Deployment: Successful**
+
+The Serverless Canary Feedback Hub was successfully deployed to AWS Mumbai Region (`ap-south-1`) using AWS SAM and CloudFormation.
+
+Successfully deployed and tested components:
+
+- AWS Lambda backend
+- Amazon API Gateway
+- Amazon DynamoDB (`UC06-Feedback`)
+- AWS CodeDeploy Canary deployment
+- Amazon CloudWatch monitoring and alarms
+
+**Testing Results:**
+- POST – Create feedback: Successful
+- GET – Retrieve feedback: Successful
+- GET by ID – Retrieve specific feedback: Successful
+- PUT – Update feedback: Successful
+- DELETE – Delete feedback: Successful
+- CodeDeploy Canary deployment: Successful
+
+**Subsequent Deployment Attempt:**
+
+A later redeployment attempt encountered an AWS Organizations Service Control Policy (SCP) restriction. This did not mean that the earlier successful deployment had failed.
+
+**CI/CD Status:** Pipeline configuration files (`pipeline.yaml` and `buildspec.yml`) are included in the repository. A fully deployed and verified CodePipeline workflow is not currently confirmed.
 
 ## Project Structure
 
