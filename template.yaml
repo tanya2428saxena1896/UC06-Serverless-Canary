@@ -1,0 +1,198 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: UC06 - Serverless REST API with Canary Releases
+
+Globals:
+  Function:
+    Timeout: 10
+    Tracing: Active
+    LoggingConfig:
+      LogFormat: JSON
+  Api:
+    TracingEnabled: true
+    Cors:
+      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+
+Resources:
+
+  FeedbackTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: UC06-Feedback
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: UC06-Serverless-Canary
+        - Key: UseCase
+          Value: UC06
+
+  HelloWorldFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: hello_world/
+      Handler: app.lambda_handler
+      Runtime: python3.14
+
+      AutoPublishAlias: PROD
+
+      DeploymentPreference:
+        Type: Canary10Percent5Minutes
+        Alarms:
+          - !Ref CanaryErrorAlarm
+
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref FeedbackTable
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FeedbackTable
+
+      Architectures:
+        - x86_64
+
+      Tags:
+        Project: UC06-Serverless-Canary
+        UseCase: UC06
+
+      Events:
+        CreateFeedback:
+          Type: Api
+          Properties:
+            Path: /feedback
+            Method: post
+
+        GetAllFeedback:
+          Type: Api
+          Properties:
+            Path: /feedback
+            Method: get
+
+        GetFeedback:
+          Type: Api
+          Properties:
+            Path: /feedback/{id}
+            Method: get
+
+        UpdateFeedback:
+          Type: Api
+          Properties:
+            Path: /feedback/{id}
+            Method: put
+
+        DeleteFeedback:
+          Type: Api
+          Properties:
+            Path: /feedback/{id}
+            Method: delete
+
+  CanaryErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: UC06-Canary-Lambda-Errors
+      AlarmDescription: Alarm when Lambda errors occur
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref HelloWorldFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: UC06-Serverless-Canary
+        - Key: UseCase
+          Value: UC06
+
+  FeedbackDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: UC06-FeedbackHub-Dashboard
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Lambda Invocations, Errors & Throttles",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  [ "AWS/Lambda", "Invocations", "FunctionName", "${HelloWorldFunction}" ],
+                  [ ".", "Errors", ".", "." ],
+                  [ ".", "Throttles", ".", "." ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Lambda Duration (ms)",
+                "region": "${AWS::Region}",
+                "stat": "Average",
+                "period": 60,
+                "metrics": [
+                  [ "AWS/Lambda", "Duration", "FunctionName", "${HelloWorldFunction}" ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 6,
+              "width": 24,
+              "height": 6,
+              "properties": {
+                "title": "DynamoDB Consumed Capacity (UC06-Feedback)",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  [ "AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${FeedbackTable}" ],
+                  [ ".", "ConsumedWriteCapacityUnits", ".", "." ]
+                ]
+              }
+            }
+          ]
+        }
+
+Outputs:
+  FeedbackApi:
+    Description: API Gateway feedback endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/feedback"
+
+  FeedbackApiBaseUrl:
+    Description: API Gateway stage base URL for frontend config.js (API_BASE_URL)
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod"
+
+  FeedbackLambdaArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt HelloWorldFunction.Arn
+
+  FeedbackTableName:
+    Description: DynamoDB Table Name
+    Value: !Ref FeedbackTable
+

@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "UC06 Serverless Canary - FeedbackHub API",
+    "_postman_id": "a6f7c2b0-9e1d-4c8b-9b24-uc06feedback01",
+    "description": "API test collection for UC06 Serverless Canary (FeedbackHub). Set the baseUrl collection variable to your deployed FeedbackApiBaseUrl (https://<api-id>.execute-api.ap-south-1.amazonaws.com/Prod) before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "feedbackId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Feedback (POST /feedback)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Response contains generated id and rating', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "    pm.expect(jsonData.rating).to.eql(5);",
+              "    pm.collectionVariables.set('feedbackId', jsonData.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"STU101\",\n  \"faculty\": \"Dr. Sharma\",\n  \"subject\": \"Cloud Computing\",\n  \"rating\": 5,\n  \"comments\": \"Clear explanation of serverless canary releases.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/feedback",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Validation Error - Invalid Rating (POST /feedback)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Response explains rating validation error', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('rating');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"STU102\",\n  \"faculty\": \"Dr. Sharma\",\n  \"subject\": \"Cloud Computing\",\n  \"rating\": 9,\n  \"comments\": \"Out-of-range rating should be rejected.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/feedback",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get All Feedback (GET /feedback)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is an array', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/feedback",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Get Feedback By ID (GET /feedback/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returned record matches feedbackId', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get('feedbackId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/feedback/{{feedbackId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback",
+            "{{feedbackId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Update Feedback (PUT /feedback/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Rating and comments updated', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.rating).to.eql(4);",
+              "    pm.expect(jsonData).to.have.property('updatedAt');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"faculty\": \"Dr. Sharma\",\n  \"subject\": \"Cloud Computing\",\n  \"rating\": 4,\n  \"comments\": \"Updated feedback via Postman.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/feedback/{{feedbackId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback",
+            "{{feedbackId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Delete Feedback (DELETE /feedback/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Success message returned', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql('Feedback deleted successfully');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/feedback/{{feedbackId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback",
+            "{{feedbackId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Verify Deleted Record Returns 404 (GET /feedback/{id})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/feedback/{{feedbackId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "feedback",
+            "{{feedbackId}}"
+          ]
+        }
+      }
+    }
+  ]
+}

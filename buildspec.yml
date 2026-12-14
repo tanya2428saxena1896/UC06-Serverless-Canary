@@ -1,0 +1,32 @@
+version: 0.2
+
+env:
+  variables:
+    SAM_CLI_TELEMETRY: "0"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.14
+    commands:
+      - python --version
+      - sam --version
+      - pip install --no-cache-dir -r hello_world/requirements.txt
+
+  pre_build:
+    commands:
+      - echo "Running unit tests..."
+      - python -m unittest discover -s tests/unit -v
+      - echo "Validating SAM template..."
+      - sam validate -t template.yaml --lint
+
+  build:
+    commands:
+      - echo "Building SAM application..."
+      - sam build --no-cached -t template.yaml
+      - echo "Packaging SAM template to S3 artifact bucket..."
+      - sam package --template-file .aws-sam/build/template.yaml --s3-bucket "$ARTIFACT_BUCKET" --output-template-file packaged-template.yaml
+
+artifacts:
+  files:
+    - packaged-template.yaml

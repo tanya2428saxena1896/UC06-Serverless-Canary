@@ -1,0 +1,10 @@
+﻿.aws-sam/
+.sam/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.aws/
+venv/
+.venv/

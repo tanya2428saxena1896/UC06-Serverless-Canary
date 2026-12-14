@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeedbackHub | Management Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">F</div>
+            <div>
+                <h2>FeedbackHub</h2>
+                <span>Management Portal</span>
+            </div>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav class="navigation">
+            <button class="nav-link active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-link" data-page="submit">
+                <span>＋</span> Submit Feedback
+            </button>
+
+            <button class="nav-link" data-page="feedback">
+                <span>▤</span> Manage Feedback
+            </button>
+
+            <button class="nav-link" data-page="analytics">
+                <span>▥</span> Analytics
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Status</strong>
+                    <small>Frontend Preview</small>
+                </div>
+            </div>
+            <p>UC06 Serverless Canary</p>
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard Overview</h1>
+                <p>Welcome to your feedback management portal.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="admin-label">Administrator</span>
+                <div class="profile-avatar">A</div>
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD PAGE -->
+        <section class="page-section active" id="dashboard">
+
+            <div class="welcome-banner">
+                <div>
+                    <span class="banner-tag">FEEDBACK MANAGEMENT SYSTEM</span>
+                    <h2>Manage feedback smarter.</h2>
+                    <p>Monitor student experiences and improve academic quality.</p>
+                    <button class="primary-btn" data-go="submit">
+                        + Add New Feedback
+                    </button>
+                </div>
+                <div class="banner-art">✦</div>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Feedback</span>
+                        <span class="stat-icon blue">▤</span>
+                    </div>
+                    <h2 id="total-feedback">0</h2>
+                    <p>All submissions</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Average Rating</span>
+                        <span class="stat-icon yellow">★</span>
+                    </div>
+                    <h2 id="average-rating">0.0</h2>
+                    <p>Out of 5 stars</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Positive Feedback</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+                    <h2 id="positive-feedback">0</h2>
+                    <p>Ratings of 4 and 5</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Subjects Covered</span>
+                        <span class="stat-icon purple">▣</span>
+                    </div>
+                    <h2 id="total-subjects">0</h2>
+                    <p>Unique subjects</p>
+                </div>
+
+            </div>
+
+
+            <!-- RECENT FEEDBACK -->
+            <div class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Feedback</h2>
+                        <p>Latest student submissions</p>
+                    </div>
+                    <button class="text-btn" data-go="feedback">
+                        View All →
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STUDENT ID</th>
+                                <th>FACULTY</th>
+                                <th>SUBJECT</th>
+                                <th>RATING</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-feedback-body">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No feedback available yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- SUBMIT FEEDBACK PAGE -->
+        <section class="page-section" id="submit">
+
+            <div class="content-card form-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Submit New Feedback</h2>
+                        <p>Share your academic experience with us.</p>
+                    </div>
+                </div>
+
+                <form id="feedback-form">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="studentId">Student ID *</label>
+                            <input type="text" id="studentId"
+                                placeholder="Enter student ID" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="faculty">Faculty Name *</label>
+                            <input type="text" id="faculty"
+                                placeholder="Enter faculty name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Subject Name *</label>
+                            <input type="text" id="subject"
+                                placeholder="Enter subject name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rating">Rating *</label>
+                            <select id="rating" required>
+                                <option value="">Select rating</option>
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Very Good</option>
+                                <option value="3">3 - Good</option>
+                                <option value="2">2 - Average</option>
+                                <option value="1">1 - Needs Improvement</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="comments">Comments *</label>
+                        <textarea id="comments" rows="5"
+                            placeholder="Write your feedback here..."
+                            required></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="secondary-btn">
+                            Clear Form
+                        </button>
+                        <button type="submit" class="primary-btn">
+                            Submit Feedback →
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </section>
+
+
+        <!-- MANAGE FEEDBACK PAGE -->
+        <section class="page-section" id="feedback">
+
+            <div class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Manage Feedback</h2>
+                        <p>View, search, edit and delete submissions.</p>
+                    </div>
+                    <button class="primary-btn" data-go="submit">
+                        + Add Feedback
+                    </button>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="search" id="search-feedback"
+                        placeholder="Search student, faculty or subject...">
+
+                    <select id="filter-rating">
+                        <option value="">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STUDENT ID</th>
+                                <th>FACULTY</th>
+                                <th>SUBJECT</th>
+                                <th>RATING</th>
+                                <th>COMMENTS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedback-table-body">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    No feedback records found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS PAGE -->
+        <section class="page-section" id="analytics">
+
+            <div class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Feedback Analytics</h2>
+                        <p>Understand student satisfaction through ratings.</p>
+                    </div>
+                </div>
+
+                <div class="analytics-grid">
+
+                    <div class="analytics-card">
+                        <h3>Rating Distribution</h3>
+                        <div id="rating-distribution">
+                            <p class="empty-state">No analytics data available yet.</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3>Subject Overview</h3>
+                        <div id="subject-distribution">
+                            <p class="empty-state">No subject data available yet.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            <p>© 2026 FeedbackHub | UC06 Serverless Canary Project</p>
+            <p>Powered by AWS Serverless Architecture</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- EDIT FEEDBACK MODAL -->
+<div class="modal" id="edit-modal" aria-hidden="true">
+    <div class="modal-content">
+        <div class="section-heading">
+            <div>
+                <h2>Edit Feedback</h2>
+                <p>Update the selected feedback record.</p>
+            </div>
+            <button type="button" class="close-btn" id="close-modal"
+                aria-label="Close">×</button>
+        </div>
+
+        <form id="edit-feedback-form">
+            <input type="hidden" id="edit-id">
+
+            <div class="form-group">
+                <label for="edit-faculty">Faculty Name</label>
+                <input type="text" id="edit-faculty" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-subject">Subject</label>
+                <input type="text" id="edit-subject" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-rating">Rating</label>
+                <select id="edit-rating" required>
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Average</option>
+                    <option value="1">1 - Needs Improvement</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-comments">Comments</label>
+                <textarea id="edit-comments" rows="4" required></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="secondary-btn" id="cancel-edit">
+                    Cancel
+                </button>
+                <button type="submit" class="primary-btn">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
